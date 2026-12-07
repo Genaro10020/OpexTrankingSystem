@@ -168,7 +168,7 @@ const AltaProyectos = {
       actualizatabla: false,
       fecha_desde: "",
       fecha_hasta: "",
-      input_tons_co2: "",
+      input_tons_co2: 0.00,
       datos: [],
       input_ahorro_duro: "",
       input_ahorro_suave: "",
@@ -7090,7 +7090,7 @@ const AltaProyectos = {
     nuevoLimpiarVariables() {
       this.fecha_desde = "";
       this.fecha_hasta = "";
-      this.input_tons_co2 = "";
+      this.input_tons_co2 = 0.00;
       this.input_ahorro_duro = "";
       this.input_ahorro_suave = "";
       this.tomarAnioActual();
