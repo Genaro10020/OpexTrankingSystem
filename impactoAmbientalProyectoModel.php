@@ -86,6 +86,7 @@ function consultarImpactosXproyectoID($id_proyecto)
     global $conexion;
     $resultado = [];
     $resultado2 = [];
+    $impacto_ambiental = [];
     $error = "";
     $id = (int)$id_proyecto;
     $estado1 = false;
@@ -129,6 +130,7 @@ function consultarImpactosXproyectoID($id_proyecto)
             $posicion = "";
             $posiciones_por_mes_anio = array();
             while ($fila = $recuperando->fetch_assoc()) {
+                 $impacto_ambiental[] = $fila['impacto_ambiental'];
                 $mes_anio = $fila['mes_anio'];
                 // Verificar si ya hay una posición para este mes_anio
                 if (isset($posiciones_por_mes_anio[$mes_anio])) {
@@ -143,6 +145,7 @@ function consultarImpactosXproyectoID($id_proyecto)
                 // Agregar fila al subarreglo correspondiente al mes_anio
                 $resultado2[$posicion][] = $fila;
             }
+            $impacto_ambiental = array_values(array_unique($impacto_ambiental));
             $stmt->close();
         } else {
             return $error = "Error en la ejecución de la consulta";
@@ -151,7 +154,7 @@ function consultarImpactosXproyectoID($id_proyecto)
 
 
 
-    return array($resultado, $estado1, $resultado2, $estado2, $id_proyecto, $error);
+    return array($resultado, $estado1, $resultado2, $estado2, $id_proyecto,$impacto_ambiental, $error);
 }
 
 

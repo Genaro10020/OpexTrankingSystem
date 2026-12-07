@@ -1475,7 +1475,7 @@ const AltaProyectos = {
 
                 //var no_repetidos = new Set(impactoAmbiental);
                 //this.columnaImpactoAmbiental = Array.from(no_repetidos);;//tiene los nombres de impacto ambiental
-                this.columnaImpactoAmbiental = impactoAmbiental;
+                this.columnaImpactoAmbiental =  response.data[0][5];//impacto con UNIDAD DE MEDIDA
                 this.inputImpactoAmbientalInicial = impactoAmbiental;
 
                 //this.inputImpactoAmbientalInicial = Array(this.columnaImpactoAmbiental.length);
@@ -2211,7 +2211,14 @@ const AltaProyectos = {
           console.log("Error:", error);
         });
     },
-
+    //NO APLICA IMPACTO
+    validarNA(impacto) {
+      console.log("Console: ", impacto.concepto);
+      const valor = impacto.concepto?.trim().toUpperCase();
+      if (valor === "NA" || valor === "N/A") {
+        this.marcarImpactoNoAplica(impacto);
+      }
+    },
     /*/////////////////////////////////////////////////////////////////////////////////CONSULTAR IMPACTO AMBIENTAL*/
     consultarImpactoAmbiental() {
       axios
@@ -2815,7 +2822,7 @@ const AltaProyectos = {
     consultarTodosImpactosProyectosEAD() {
       axios
         .get("impactosAmbientalesController.php", {
-          params: { accion: "consultarTodo" },
+          params: { accion: "consultarTodos" },
         })
         .then((response) => {
           if (response.data.status === "success") {
@@ -6304,6 +6311,7 @@ const AltaProyectos = {
           presupuestado: presupuestado,
         })
         .then((response) => {
+          console.log("Respuesta del servidor:", response.data);
           if (insertar_o_actualizar == "Alta Proyecto") {
             if (response.data[0][0] == true) {
               if (response.data[0][1] == true) {
@@ -6330,7 +6338,7 @@ const AltaProyectos = {
                 }, 10000);
               }
             } else {
-              Swal.fire("Error", "No se dio de alta el proyecto", "error");
+              Swal.fire("Error", "No se dio de alta el proyecto", error);
             }
           } else if (insertar_o_actualizar == "Actualizar Proyecto") {
             if (response.data[0] == true) {
