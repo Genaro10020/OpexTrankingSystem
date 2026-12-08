@@ -1440,9 +1440,9 @@ const AltaProyectos = {
         .finally(() => {});
     },
     consultarImpactoAmbieltalXProyectoID() {
+      console.log("ID DEL PROYETO ES:", this.id_proyecto);
       if (this.id_proyecto != "") {
         this.documentos_seguimiento = [];
-        console.log("ENTRE A CONSULTAR");
         this.actualizar = 0;
         axios
           .post("impactoAmbientalProyectoController.php", {
@@ -1451,7 +1451,7 @@ const AltaProyectos = {
           .then((response) => {
             console.log("Consultado Registro Impactos", response.data);
             if (response.data[0][1] == true) {
-              if (response.data[0][0].length > 0) {
+              if (response.data[0][5].length > 0) {
                 this.arregloID = response.data[0][0];
                 var comparandoImpactoInicial = "";
                 var comparandoImpactoDos = "";
@@ -1475,7 +1475,9 @@ const AltaProyectos = {
 
                 //var no_repetidos = new Set(impactoAmbiental);
                 //this.columnaImpactoAmbiental = Array.from(no_repetidos);;//tiene los nombres de impacto ambiental
+                console.log("COLUMNA DE IMPACTO AMBIENTAL", response.data[0][5]);
                 this.columnaImpactoAmbiental =  response.data[0][5];//impacto con UNIDAD DE MEDIDA
+                 console.log("COLUMNA DE IMPACTO AMBIENTAL VUE",this.columnaImpactoAmbiental);
                 this.inputImpactoAmbientalInicial = impactoAmbiental;
 
                 //this.inputImpactoAmbientalInicial = Array(this.columnaImpactoAmbiental.length);
@@ -1530,7 +1532,10 @@ const AltaProyectos = {
                     j++
                   ) {
                     valor = this.inputImpactoAmbiental[i][j];
-                    valor = valor.replaceAll(",", ""); //elimino la "," par que la suma sea correcta y dejo el "."
+                    valor = String(valor).replaceAll(",", ""); //elimino la "," par que la suma sea correcta y dejo el "."
+                    if (isNaN(valor)) {
+                      valor = 0;
+                    }
                     if (i === 0) {
                       // Inicializar la suma en la primera iteración
                       sumas["suma" + j] = parseFloat(valor);
