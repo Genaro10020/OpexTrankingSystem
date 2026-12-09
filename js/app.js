@@ -1462,7 +1462,6 @@ const AltaProyectos = {
                 impactoAmbiental = JSON.parse(
                   response.data[0][0][0].impacto_ambiental,
                 );
-                console.log("IMPACTO AMBIENTAL", impactoAmbiental);
 
                 /*for (let j = 0; j < response.data[0][2][0].length; j++) {
                 impactoAmbiental.push(response.data[0][2][0][j].impacto_ambiental)
@@ -1475,9 +1474,7 @@ const AltaProyectos = {
 
                 //var no_repetidos = new Set(impactoAmbiental);
                 //this.columnaImpactoAmbiental = Array.from(no_repetidos);;//tiene los nombres de impacto ambiental
-                console.log("COLUMNA DE IMPACTO AMBIENTAL", response.data[0][5]);
                 this.columnaImpactoAmbiental =  response.data[0][5];//impacto con UNIDAD DE MEDIDA
-                 console.log("COLUMNA DE IMPACTO AMBIENTAL VUE",this.columnaImpactoAmbiental);
                 this.inputImpactoAmbientalInicial = impactoAmbiental;
 
                 //this.inputImpactoAmbientalInicial = Array(this.columnaImpactoAmbiental.length);
@@ -6768,7 +6765,7 @@ const AltaProyectos = {
         valorCampo = 0;
       }
       // Asegurarse de que el valor tiene formato de número (número flotante)
-      let numeroFormateado = parseFloat(valorCampo).toFixed(2);
+      let numeroFormateado = (Math.trunc(parseFloat(valorCampo) * 100) / 100).toFixed(2);
       // Verificar si el número es negativo, si es así, se conserva el signo negativo
       if (numeroFormateado < 0) {
         numeroFormateado = `-${Math.abs(parseFloat(valorCampo)).toFixed(2)}`;
@@ -6785,29 +6782,22 @@ const AltaProyectos = {
         this.inputValorMensualCO[index] = this.formatMonedaSinPesos(valor);
       }
     },
+  
     formatMonedaSinPesos(value) {
-      // Si el valor está vacío o indefinido, asignamos '0'
-      if (value == "" || value == undefined) {
-        value = "0";
-      }
+      if (value == "" || value == undefined) value = "0";
 
-      // Si el valor es negativo, lo manejamos adecuadamente
       let esNegativo = value.startsWith("-");
-      let valorCampo = value.replace(/[^\d.-]/g, ""); // Permitir solo números, punto y signo negativo
+      let valorCampo = value.replace(/[^\d.-]/g, "");
+      if (valorCampo === "") valorCampo = "0";
 
-      if (valorCampo === "") {
-        valorCampo = "0";
-      }
+      let numeroFormateado = parseFloat(valorCampo).toString();
+      let partes = numeroFormateado.split(".");
+      let valorFinal = partes[0].replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+      if (partes.length > 1) valorFinal += "." + partes[1];
 
-      // Si el número es negativo, mantenemos el signo
-      let numeroFormateado = parseFloat(valorCampo).toFixed(2); // Se asegura de que haya 2 decimales
-
-      // Formatear el valor con separadores de miles
-      let valorFinal = numeroFormateado.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-
-      // Devolver el valor con el signo negativo si es necesario
       return esNegativo ? valorFinal : valorFinal;
     },
+
     formatInputSinPesosImpactoAmbiental(index) {
       //Primer y Nuevo Registro
       this.inputImpactoAmbientalInicial[index] = this.formatMonedaSinPesos(

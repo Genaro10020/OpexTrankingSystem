@@ -2250,7 +2250,7 @@ if (isset($_SESSION['nombre'])) {
                                         <label style="font-size:8px" class="mt-1">2</label><br>
                                     </span> 
                                     <button v-if="impacto.documentos>0" type="button" class="btn btn-success text-start" title="Visualizar" @click="modal_impactoAmbiental(impacto.id,impacto.nombre)" style="font-size:12px; width: 300px"><i class="bi bi-file-earmark me-1">({{impacto.documentos}})</i>{{impacto.nombre}}</button>
-                                    <button v-else type="button" class="btn btn-secondary text-start" title="Sin archivos de apoyo" style="font-size:12px; width: 300px"><i class="bi bi-file-earmark  me-1">({{impacto.documentos}})</i>{{impacto.nombre}}</button>
+                                    <button v-else type="button" class="btn btn-secondary text-start" title="Sin archivos de apoyo" style="font-size:12px; width: 300px"><i class="bi bi-file-earmark  me-1">({{impacto.documentos}})</i>{{impacto.nombre}}</button>ATING 
                                 </div> 
                             </div> -->
                         </div>
@@ -2332,41 +2332,36 @@ if (isset($_SESSION['nombre'])) {
                                     </td>
                                 </tr>
                                 </template>
-                                <template v-for="(proyecto, posicion) in arregloID" :key="posicion">
-                                        <tr
-                                            v-if="seguimientos > 0 && proyecto.id_registro != null"
-                                            style="vertical-align: middle; font-size: 1.1em;"
-                                        >
-                                    <tr
-                                        v-if="seguimientos > 0 && proyecto.id_registro != null"
-                                        style="vertical-align: middle; font-size: 1.1em;"
-                                    > <!--Sumatoria y adjuntos-->
-                                    <?php if ($_SESSION['acceso'] != "Financiero") { ?>
-                                        <td v-if="seguimiento_status"></td><!--Se oculta esta columna cuando es cerrado-->
-                                    <?php } ?>
-                                    <td><b>Sumatoria:</b> </td>
-                                    <td v-if="['Diésel', 'Gas Natural', 'Electricidad', 'Gasolina'].some(palabra => String(columnaImpactoAmbiental ?? '').toLowerCase().includes(palabra.toLowerCase()))">
-                                        <b>{{sumaCO2}}</b>
-                                    </td>
-                                    <td v-if="sinImpacto!='Sin Impacto'" v-for="(cantidad,index) in columnaImpactoAmbiental.length" :key="index"><!--columa v-for"-->
-                                        <b>{{sumaColumnasImpacto['suma'+index]}}<b>
-                                    </td>
-                                    <td><b>{{ sumaAhorroDuro }}</b></td>
-                                    <td><b>{{ sumaAhorroSuave }}</b></td>
-                                    <td>
-                                        <?php if ($_SESSION['acceso'] == "Admin") { ?>
-                                            <div class="form-check form-switch">
-                                                <div class="form-check form-switch">
-                                                    <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" v-model="seguimiento_status" @change="guardarStatus()" style=" background-color: #B3F09B; color:white">
-                                                    <label v-if="seguimiento_status" class="form-check-label" for="flexSwitchCheckDefault">Siguiendo</label>
-                                                    <label v-else class="form-check-label" for="flexSwitchCheckDefault">Cerrado</label>
-                                                </div>
-                                            </div>
+                               
+                                <template v-if="seguimientos > 0 && arregloID.some(item => item.id_registro != null)">
+                                    <tr style="vertical-align: middle; font-size: 1.1em;"> <!--Sumatoria y adjuntos-->
+                                        <?php if ($_SESSION['acceso'] != "Financiero") { ?>
+                                            <td v-if="seguimiento_status"></td><!--Se oculta esta columna cuando es cerrado-->
                                         <?php } ?>
-                                    </td>
-                                </tr>
+                                        <td><b>Sumatoria:</b> </td>
+                                        <td v-if="['Diésel', 'Gas Natural', 'Electricidad', 'Gasolina'].some(palabra => String(columnaImpactoAmbiental ?? '').toLowerCase().includes(palabra.toLowerCase()))">
+                                            <b>{{sumaCO2}}</b>
+                                        </td>
+                                        <td v-if="sinImpacto!='Sin Impacto'" v-for="(cantidad,index) in columnaImpactoAmbiental.length" :key="index"><!--columa v-for"-->
+                                            <b>{{sumaColumnasImpacto['suma'+index]}}<b>
+                                        </td>
+                                        <td><b>{{ sumaAhorroDuro }}</b></td>
+                                        <td><b>{{ sumaAhorroSuave }}</b></td>
+                                        <td>
+                                            <?php if ($_SESSION['acceso'] == "Admin") { ?>
+                                                <div class="form-check form-switch">
+                                                    <div class="form-check form-switch">
+                                                        <input class="form-check-input" type="checkbox" id="flexSwitchCheckDefault" v-model="seguimiento_status" @change="guardarStatus()" style=" background-color: #B3F09B; color:white">
+                                                        <label v-if="seguimiento_status" class="form-check-label" for="flexSwitchCheckDefault">Siguiendo</label>
+                                                        <label v-else class="form-check-label" for="flexSwitchCheckDefault">Cerrado</label>
+                                                    </div>
+                                                </div>
+                                            <?php } ?>
+                                        </td>
+                                    </tr>
                                  </template>
-                                <!------------------------------------------------------------------------------PRIMER SEGUIMIENTO --------------------------------------------------->
+
+                                  <!------------------------------------------------------------------------------NUEVO SEGUIMIENTO --------------------------------------------------->
                                 <tr v-if="id_proyecto!='' && seguimiento_status==true" style="vertical-align: middle; font-size: 1.1em;">
                                     <?php if ($_SESSION['acceso'] != "Financiero") { ?>
                                         <td v-if="seguimiento_status">
@@ -2407,6 +2402,7 @@ if (isset($_SESSION['nombre'])) {
 
                                     </td>
                                 </tr>
+                                
                             <tbody>
                         </table>
                     </div>
