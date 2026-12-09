@@ -1509,7 +1509,8 @@ const AltaProyectos = {
                   var valorAhorroSuave = response.data[0][0][i].ahorro_suave; //tomando los valores de Ahorro Duro
                   valorAhorroDuro = this.formatoSoloNumeros(valorAhorroDuro); //Eliminando pesos
                   valorAhorroSuave = this.formatoSoloNumeros(valorAhorroSuave); //Eliminando pesos
-                  sumaC02 = parseFloat(sumaC02) + parseFloat(valorC02);
+                  valorC02 = parseFloat(String(valorC02).replace(/,/g, "")) || 0;
+                  sumaC02 = parseFloat(sumaC02) + valorC02;
                   sumaAhorroDuro =
                     parseFloat(sumaAhorroDuro) + parseFloat(valorAhorroDuro); // sumando Ahorro duro
                   sumaAhorroSuave =
