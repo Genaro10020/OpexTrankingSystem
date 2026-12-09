@@ -168,7 +168,7 @@ const AltaProyectos = {
       actualizatabla: false,
       fecha_desde: "",
       fecha_hasta: "",
-      input_tons_co2: "",
+      input_tons_co2: 0.00,
       datos: [],
       input_ahorro_duro: "",
       input_ahorro_suave: "",
@@ -1440,9 +1440,9 @@ const AltaProyectos = {
         .finally(() => {});
     },
     consultarImpactoAmbieltalXProyectoID() {
+      console.log("ID DEL PROYETO ES:", this.id_proyecto);
       if (this.id_proyecto != "") {
         this.documentos_seguimiento = [];
-        console.log("ENTRE A CONSULTAR");
         this.actualizar = 0;
         axios
           .post("impactoAmbientalProyectoController.php", {
@@ -1451,7 +1451,7 @@ const AltaProyectos = {
           .then((response) => {
             console.log("Consultado Registro Impactos", response.data);
             if (response.data[0][1] == true) {
-              if (response.data[0][0].length > 0) {
+              if (response.data[0][5].length > 0) {
                 this.arregloID = response.data[0][0];
                 var comparandoImpactoInicial = "";
                 var comparandoImpactoDos = "";
@@ -1475,7 +1475,9 @@ const AltaProyectos = {
 
                 //var no_repetidos = new Set(impactoAmbiental);
                 //this.columnaImpactoAmbiental = Array.from(no_repetidos);;//tiene los nombres de impacto ambiental
-                this.columnaImpactoAmbiental = impactoAmbiental;
+                console.log("COLUMNA DE IMPACTO AMBIENTAL", response.data[0][5]);
+                this.columnaImpactoAmbiental =  response.data[0][5];//impacto con UNIDAD DE MEDIDA
+                 console.log("COLUMNA DE IMPACTO AMBIENTAL VUE",this.columnaImpactoAmbiental);
                 this.inputImpactoAmbientalInicial = impactoAmbiental;
 
                 //this.inputImpactoAmbientalInicial = Array(this.columnaImpactoAmbiental.length);
@@ -1530,7 +1532,10 @@ const AltaProyectos = {
                     j++
                   ) {
                     valor = this.inputImpactoAmbiental[i][j];
-                    valor = valor.replaceAll(",", ""); //elimino la "," par que la suma sea correcta y dejo el "."
+                    valor = String(valor).replaceAll(",", ""); //elimino la "," par que la suma sea correcta y dejo el "."
+                    if (isNaN(valor)) {
+                      valor = 0;
+                    }
                     if (i === 0) {
                       // Inicializar la suma en la primera iteración
                       sumas["suma" + j] = parseFloat(valor);
@@ -2211,7 +2216,14 @@ const AltaProyectos = {
           console.log("Error:", error);
         });
     },
-
+    //NO APLICA IMPACTO
+    validarNA(impacto) {
+      console.log("Console: ", impacto.concepto);
+      const valor = impacto.concepto?.trim().toUpperCase();
+      if (valor === "NA" || valor === "N/A") {
+        this.marcarImpactoNoAplica(impacto);
+      }
+    },
     /*/////////////////////////////////////////////////////////////////////////////////CONSULTAR IMPACTO AMBIENTAL*/
     consultarImpactoAmbiental() {
       axios
@@ -2815,7 +2827,7 @@ const AltaProyectos = {
     consultarTodosImpactosProyectosEAD() {
       axios
         .get("impactosAmbientalesController.php", {
-          params: { accion: "consultarTodo" },
+          params: { accion: "consultarTodos" },
         })
         .then((response) => {
           if (response.data.status === "success") {
@@ -6304,6 +6316,7 @@ const AltaProyectos = {
           presupuestado: presupuestado,
         })
         .then((response) => {
+          console.log("Respuesta del servidor:", response.data);
           if (insertar_o_actualizar == "Alta Proyecto") {
             if (response.data[0][0] == true) {
               if (response.data[0][1] == true) {
@@ -6330,7 +6343,7 @@ const AltaProyectos = {
                 }, 10000);
               }
             } else {
-              Swal.fire("Error", "No se dio de alta el proyecto", "error");
+              Swal.fire("Error", "No se dio de alta el proyecto", error);
             }
           } else if (insertar_o_actualizar == "Actualizar Proyecto") {
             if (response.data[0] == true) {
@@ -7090,7 +7103,7 @@ const AltaProyectos = {
     nuevoLimpiarVariables() {
       this.fecha_desde = "";
       this.fecha_hasta = "";
-      this.input_tons_co2 = "";
+      this.input_tons_co2 = 0.00;
       this.input_ahorro_duro = "";
       this.input_ahorro_suave = "";
       this.tomarAnioActual();

@@ -86,14 +86,15 @@ function consultarImpactosXproyectoID($id_proyecto)
     global $conexion;
     $resultado = [];
     $resultado2 = [];
+    $impacto_ambiental = [];
     $error = "";
     $id = (int)$id_proyecto;
     $estado1 = false;
     $estado2 = false;
     //consulta mes_inio distintos solo una fila por registro diferente
     $query = "SELECT registros.id AS id_registro, impactos.id AS id_impacto, registros.*, impactos.*, proyectos_creados.status_seguimiento, proyectos_creados.impacto_ambiental  FROM impacto_ambiental_proyecto impactos 
-    INNER JOIN proyectos_creados ON impactos.id_proyecto = proyectos_creados.id/*Agregue esta para consultar status_seguimiento*/
-    INNER JOIN registros_impacto_ambiental registros  ON  impactos.id = registros.id_impacto_ambiental_proyecto 
+    LEFT JOIN proyectos_creados ON impactos.id_proyecto = proyectos_creados.id/*Agregue esta para consultar status_seguimiento*/
+    LEFT JOIN registros_impacto_ambiental registros  ON  impactos.id = registros.id_impacto_ambiental_proyecto 
     WHERE impactos.id_proyecto = ? GROUP BY mes_anio ORDER BY registros.anio, registros.mes ASC";//AGRUPO LOS PROYECTO EXISTENTES
     $stmt = $conexion->prepare($query);
 
@@ -114,7 +115,7 @@ function consultarImpactosXproyectoID($id_proyecto)
     }
     //obteniendo impactos ambientales con sus datos
     $query = "SELECT registros.id AS id_registro, impactos.id AS id_impacto, registros.dato, impactos.impacto_ambiental, registros.mes_anio FROM impacto_ambiental_proyecto impactos  
-    JOIN  registros_impacto_ambiental registros  
+    LEFT JOIN  registros_impacto_ambiental registros  
     ON  impactos.id = registros.id_impacto_ambiental_proyecto
     WHERE impactos.id_proyecto = ? ORDER BY registros.anio, registros.mes ASC";
     $stmt = $conexion->prepare($query);
@@ -129,6 +130,7 @@ function consultarImpactosXproyectoID($id_proyecto)
             $posicion = "";
             $posiciones_por_mes_anio = array();
             while ($fila = $recuperando->fetch_assoc()) {
+                 $impacto_ambiental[] = $fila['impacto_ambiental'];
                 $mes_anio = $fila['mes_anio'];
                 // Verificar si ya hay una posición para este mes_anio
                 if (isset($posiciones_por_mes_anio[$mes_anio])) {
@@ -143,6 +145,7 @@ function consultarImpactosXproyectoID($id_proyecto)
                 // Agregar fila al subarreglo correspondiente al mes_anio
                 $resultado2[$posicion][] = $fila;
             }
+            $impacto_ambiental = array_values(array_unique($impacto_ambiental));
             $stmt->close();
         } else {
             return $error = "Error en la ejecución de la consulta";
@@ -151,7 +154,7 @@ function consultarImpactosXproyectoID($id_proyecto)
 
 
 
-    return array($resultado, $estado1, $resultado2, $estado2, $id_proyecto, $error);
+    return array($resultado, $estado1, $resultado2, $estado2, $id_proyecto,$impacto_ambiental, $error);
 }
 
 

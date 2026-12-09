@@ -2263,8 +2263,10 @@ if (isset($_SESSION['nombre'])) {
                                         <th v-if="seguimiento_status" style="background: #848484; color:white;">Actualizar</th>
                                     <?php } ?>
                                     <th style="background: #848484; color:white;">Fecha</th>
-                                    <th style="background: #848484; color:white;">Tons CO2 (Evitados) </th>
-                                    <th style="background: #848484; color:white;" v-if="sinImpacto!='Sin Impacto'" v-for="(impacto,index) in columnaImpactoAmbiental" :key="index">{{impacto.split('->')[0]}}</th>
+                                    <th v-if="['Diésel','Gas Natural','Electricidad','Gasolina'].some(palabra => String(columnaImpactoAmbiental ?? '').toLowerCase().includes(palabra.toLowerCase()))"
+                                    style="background: #848484; color:white;">
+                                    Tons CO2 (Evitados) </th>
+                                    <th style="background: #848484; color:white;" v-if="sinImpacto!='Sin Impacto'" v-for="(impacto,index) in columnaImpactoAmbiental" :key="index">{{impacto}}</th>
                                     <th style="background: #848484; color:white;">Ahorro Duro $MXN</th>
                                     <th style="background: #848484; color:white;">Ahorro Suave $MXN</th>
                                     <th style="background: #848484; color:white;">Estatus</th>
@@ -2272,7 +2274,8 @@ if (isset($_SESSION['nombre'])) {
                             </thead>
                             <tbody>
                                 <!-----------------------------------------------------------------------------CUANDO YA EXISTE MINIMO UN SEGUIMIENTO -->
-                                <tr v-if="seguimientos>0" v-show="coincideFechaSeguimiento(proyecto)" style="vertical-align: middle; font-size: 1.1em;" v-for="(proyecto,posicion) in arregloID" :key="posicion">
+                                <template v-for="(proyecto, posicion) in arregloID" :key="posicion">
+                                    <tr v-if="seguimientos > 0 && proyecto.id_registro != null" style="vertical-align: middle; font-size: 1.1em;">
                                     <?php if ($_SESSION['acceso'] != "Financiero") { ?>
                                         <td v-if="seguimiento_status">
                                             <button v-if="actualizar==0 && actualizatabla == false && proyecto.validado!='Validado'" type="button" class="boton-actualizar" v-if="actualizatabla == false" @Click="asignarDatosActualizar(posicion)">Actualizar</button>
@@ -2283,7 +2286,6 @@ if (isset($_SESSION['nombre'])) {
                                     <?php } ?>
                                     <td style="min-width: 351px;">
                                         <div v-if="actualizar==(posicion+1)">
-                                           
                                             <label class="ms-1"> Mes: </label>
                                             <select v-model="mes_select" class="me-3" ><!--  @change="verMes" -->
                                                <option v-for="(month,index) in months" :value="(index+1)" >{{month}}</option><!-- :disabled="anio_select <= anioProyecto  && (index + 1) < mesProyecto"-->
@@ -2299,7 +2301,8 @@ if (isset($_SESSION['nombre'])) {
                                         </div>
                                     </td>
 
-                                    <td style="background: #bfe49b;">
+                                    <td style="background: #bfe49b;" 
+                                       v-if="['Diésel', 'Gas Natural', 'Electricidad', 'Gasolina'].some(palabra => String(columnaImpactoAmbiental ?? '').toLowerCase().includes(palabra.toLowerCase()))">
                                         <input v-if="actualizar==(posicion+1)" type="text" v-model="input_tons_co2" onkeypress="return (event.charCode >= 48 && event.charCode <= 57 || event.charCode === 46 || event.charCode === 44 || (event.target.selectionStart === 0 && event.charCode === 45))" @blur="formatInputSinPesos('input_tons_co2')"></input><!--:value="proyecto.tons_co2"-->
                                         <label v-else>{{proyecto.tons_co2}}</label>
                                     </td>
@@ -2328,12 +2331,23 @@ if (isset($_SESSION['nombre'])) {
                                         </div>
                                     </td>
                                 </tr>
-                                <tr v-if="seguimientos>0" class="align-middle"> <!--Sumatoria y adjuntos-->
+                                </template>
+                                <template v-for="(proyecto, posicion) in arregloID" :key="posicion">
+                                        <tr
+                                            v-if="seguimientos > 0 && proyecto.id_registro != null"
+                                            style="vertical-align: middle; font-size: 1.1em;"
+                                        >
+                                    <tr
+                                        v-if="seguimientos > 0 && proyecto.id_registro != null"
+                                        style="vertical-align: middle; font-size: 1.1em;"
+                                    > <!--Sumatoria y adjuntos-->
                                     <?php if ($_SESSION['acceso'] != "Financiero") { ?>
                                         <td v-if="seguimiento_status"></td><!--Se oculta esta columna cuando es cerrado-->
                                     <?php } ?>
                                     <td><b>Sumatoria:</b> </td>
-                                    <td><b>{{sumaCO2}}</b></td>
+                                    <td v-if="['Diésel', 'Gas Natural', 'Electricidad', 'Gasolina'].some(palabra => String(columnaImpactoAmbiental ?? '').toLowerCase().includes(palabra.toLowerCase()))">
+                                        <b>{{sumaCO2}}</b>
+                                    </td>
                                     <td v-if="sinImpacto!='Sin Impacto'" v-for="(cantidad,index) in columnaImpactoAmbiental.length" :key="index"><!--columa v-for"-->
                                         <b>{{sumaColumnasImpacto['suma'+index]}}<b>
                                     </td>
@@ -2351,6 +2365,7 @@ if (isset($_SESSION['nombre'])) {
                                         <?php } ?>
                                     </td>
                                 </tr>
+                                 </template>
                                 <!------------------------------------------------------------------------------PRIMER SEGUIMIENTO --------------------------------------------------->
                                 <tr v-if="id_proyecto!='' && seguimiento_status==true" style="vertical-align: middle; font-size: 1.1em;">
                                     <?php if ($_SESSION['acceso'] != "Financiero") { ?>
@@ -2371,7 +2386,8 @@ if (isset($_SESSION['nombre'])) {
                                         </select>
                                         <!--<input class="mx-1" v-if="actualizatabla==true" type="date" v-model="fecha_desde"></input>--><!--:value="proyecto.fecha_inicial"-->
                                     </td>
-                                    <td style="background: #bfe49b;">
+                                    <td style="background: #bfe49b;" 
+                                       v-if="['Diésel', 'Gas Natural', 'Electricidad', 'Gasolina'].some(palabra => String(columnaImpactoAmbiental ?? '').toLowerCase().includes(palabra.toLowerCase()))">
                                         <input v-if="actualizatabla==true" type="text" v-model="input_tons_co2" onkeypress="return (event.charCode >= 48 && event.charCode <= 57 || event.charCode === 46 || event.charCode === 44 || (event.target.selectionStart === 0 && event.charCode === 45))" @blur="formatInputSinPesos('input_tons_co2')"></input><!--:value="proyecto.tons_co2"-->
                                         <label v-else></label>
                                     </td>
